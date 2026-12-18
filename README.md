@@ -1,8 +1,8 @@
-# MicroRogue
+# MicroVania
 
-MicroRogue is a Python/Pygame boss-fighting game where temperature, ambient light, and physical movement shape the virtual arena. It combines a playable 2D combat loop with a two-micro:bit sensor pipeline.
+**A pixel-art boss battle where the real world influences the game.**
 
-## The Idea: Everyone Can Play a Part
+Micro Rouge is a Python/Pygame boss-fighting game developed for DurHack. 
 
 Built during **DurHack**, MicroVania was inspired by a simple question: what if someone could influence a video game without actually playing it?
 
@@ -12,7 +12,129 @@ A sibling, parent or friend who has never played a video game should still be ab
 
 Temperature influences the weather, ambient light changes visibility, and physical movement can trigger environmental hazards. This creates an experience where the player and the people around them can shape the same game in different ways.
 
-**You don't need to be a gamer to be part of the game.**
+## Features
+
+### ⚔️ Boss combat
+- Fight a boss with distinct attack patterns and animations.
+- Dodge attacks using movement, jumping, double jumping and dashing.
+- Deal damage through close-range attacks.
+- Manage health, damage immunity and knockback.
+- Face increasingly challenging encounters as environmental conditions change.
+
+### 🌍 A world influenced by the real one
+Two BBC micro:bits work together to collect and transmit environmental data to the game.
+
+| Sensor | In-game effect |
+|---|---|
+| Temperature | Changes the arena's weather and atmosphere. |
+| Ambient light | Controls visibility, creating darker environments when light levels are low. |
+| Accelerometer | Detects alternating tilts to trigger earthquake hazards. |
+
+The sensor micro:bit collects environmental information and transmits it wirelessly to a receiver micro:bit. The receiver communicates with the computer over USB serial.
+
+### 🎮 Pixel-art presentation
+- Custom pixel-art visuals and animated sprites.
+- Animated player and boss attacks.
+- Custom interface, menus and gameplay transitions.
+- Environmental visual effects integrated into the arena.
+
+### 🤖 Dynamic boss dialogue
+The project also integrates Gemini-powered boss dialogue, giving encounters more personality through dynamically generated taunts and dialogue.
+
+## Tech Stack
+
+- **Python** – Core game logic.
+- **Pygame** – Rendering, input, animation and gameplay.
+- **BBC micro:bit** – Environmental sensing and physical input.
+- **Serial communication** – Transfers sensor readings to the game.
+- **Gemini API** – Dynamic boss dialogue.
+- **Git & GitHub** – Version control and collaboration.
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.11 or later.
+- Git.
+- A Windows, macOS or Linux environment capable of running Pygame.
+
+The game can be run without the micro:bit hardware if the project is configured to use its simulated/default sensor values.
+
+### Installation
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/nasirr07/Durhack.git
+   cd Durhack
+   ```
+
+2. Create a virtual environment:
+
+   **Windows PowerShell**
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+   **macOS / Linux**
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+
+4. Launch the game from the project root:
+
+   ```bash
+   python -m game.main
+   ```
+
+## Hardware Setup
+
+To use the physical sensor integration:
+
+1. Flash the sensor micro:bit with the environmental data collection program.
+2. Flash the receiver micro:bit with the wireless reception program.
+3. Connect the receiver micro:bit to your computer over USB.
+4. Ensure the game can access the receiver's serial port.
+5. Launch the game.
+
+When connected correctly, the game uses incoming sensor readings to influence the environment and trigger gameplay events.
+
+## Controls
+
+| Action | Input |
+|---|---|
+| Move | Movement keys |
+| Jump / Double jump | Jump key |
+| Dash | Left Shift |
+| Attack | J |
+
+*Check the in-game instructions for the current control layout.*
+
+## Project Structure
+
+```text
+Durhack/
+├── game/              # Core gameplay and game systems
+├── assets/            # Sprites, backgrounds and audio
+├── microbit_code/     # micro:bit programs and serial communication
+├── tests/             # Automated tests
+├── requirements.txt   # Python dependencies
+└── README.md
+```
+
+## Development
+
+Micro Rouge was built collaboratively during DurHack, with an emphasis on modular game architecture and integrating software with physical hardware.
+
+The project uses Git for version control and Entire to capture AI-assisted development sessions and checkpoints.
 
 ### The Team
 
@@ -25,93 +147,4 @@ Developed collaboratively at **DurHack 2026** by:
 | Bartosh | [@Bartosh](https://github.com/BartoszP07) |
 | Vincent | [@Vincent](https://github.com/Ruketa-code) |
 
-> **The environment is the enemy.**
-
-## Why this project is interesting
-
-- **Temperature:** switches the boss between fire attacks and normal-mode abilities.
-- **Ambient light:** changes the player's visibility.
-- **Tilt:** triggers earthquakes, screen shake, and environmental disruption.
-- **Hardware integration:** a sensor micro:bit broadcasts readings to a receiver micro:bit, which forwards JSON over USB serial.
-- **Maintainable core:** gameplay is split into player, boss, collision, combat, hazards, lighting, audio, and session modules with focused unit tests.
-
-## Technology
-
-- Python 3.11+ and Pygame
-- pyserial for non-blocking receiver communication
-- BBC micro:bit and MicroPython radio firmware
-- Standard-library HTTP integration for optional boss taunts
-
-## Quick start
-
-### 1. Install dependencies
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
-
-### 2. Run the test suite
-
-```powershell
-python -m unittest discover -s game -p "test*.py"
-python -m compileall -q game
-```
-
-The compile check is currently the reliable baseline check. The existing unittest files include older `Boss` API expectations and need a separate test migration before they can be used as a required CI gate.
-
-### 3. Launch the game
-
-The game modules use flat imports, so run the entry point from the `game` directory:
-
-```powershell
-Set-Location game
-python main.py
-```
-
-The game can start without a connected receiver; sensor-driven features use the latest available readings. A receiver micro:bit is required for live temperature, light, and tilt input.
-
-## Controls
-
-The current playable build uses keyboard controls for movement, jumping, attacks, and dashing. The exact bindings are defined in `game/player.py` and should be checked in-game because they may evolve with the prototype.
-
-## Hardware data path
-
-```text
-sensor micro:bit
-    -> radio channel 10 / group 200
-receiver micro:bit
-    -> USB serial at 115200 baud
-game/reader.py
-    -> game/session.py and gameplay systems
-```
-
-The desktop boundary preserves the sensor keys `temp`, `light`, and `dir`. Firmware lives in `microbit-code/`:
-
-- `controller/` samples and broadcasts sensor values.
-- `receiver/` receives radio messages and prints JSON.
-- `serial_reader/` contains the separate micro:bit serial-output utility.
-
-## Repository map
-
-| Path | Purpose |
-| --- | --- |
-| `game/` | Current playable Pygame application and unit tests |
-| `assets/` | Sprites, maps, fonts, and audio used by the game |
-| `microbit-code/` | Controller, receiver, and serial utility firmware |
-| `ui code/` | Earlier standalone UI prototype; not the current launch path |
-| `Specs.md` | Historical hackathon checklist |
-
-## Development notes
-
-- Run tests from the repository root with the command above; tests import game modules as top-level modules.
-- The game loop keeps serial I/O off the rendering path.
-- The repository intentionally keeps the game as flat top-level modules because `game/main.py` and the tests depend on that execution model.
-- The UI prototype is retained for historical context but is not part of the supported game launch path.
-
-## Known limitations
-
-- Live hardware requires two BBC micro:bits and a compatible USB serial receiver.
-- The game is currently designed around a desktop/fullscreen Pygame session.
-- The UI prototype and firmware flashing scripts are exploratory tooling rather than a packaged application.
+*The world outside the screen doesn't have to stay outside the game.*
