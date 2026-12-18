@@ -8,6 +8,7 @@ from reader import SerialReader
 from screen_flow import ScreenController, ScreenState
 from session import GameplaySession
 from spritesheet import SpriteSheet
+from sensor_simulator import SensorSimulator
 from taunts import BossTauntBox
 from ui import BossHealthBar, PALETTE, PixelUI
 from audio import GameAudio
@@ -128,7 +129,8 @@ def draw_gameplay(
         taunt_box.draw(screen)
 
     instructions = font.render(
-        "A/D move   Space jump   Shift dash   J strike   Esc quit",
+        "A/D move   Space jump   Shift dash   J strike   Esc quit   |   "
+        "5/6 light   7/8 temp   9/0 tilt",
         False,
         PALETTE["cream"],
     )
@@ -183,6 +185,7 @@ def main():
     )
     serial_reader = SerialReader()
     serial_reader.Start()
+    sensor_simulator = SensorSimulator()
     session = GameplaySession(width, floor_y, weather, audio=audio)
     controller = ScreenController()
     running = True
@@ -220,9 +223,14 @@ def main():
                     running = False
                 elif event.type == pygame.KEYDOWN:
                     session.handle_event(event)
+                    sensor_simulator.handle_event(event)
 
             if running:
-                serial_data = serial_reader.GetSerialData()
+                sensor_simulator.update(dt, keys)
+                serial_data = sensor_simulator.readings(
+                    live_data=serial_reader.GetSerialData(),
+                    keys=keys,
+                )
                 session.update(
                     dt,
                     keys,

@@ -12,6 +12,7 @@ python -m unittest discover -s game -p "test*.py"
 python -m compileall -q game
 ```
 
+
 Run the game from `game/`:
 
 ```powershell
